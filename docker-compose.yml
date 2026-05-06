@@ -1,0 +1,39 @@
+name: sumauma-pdv-demo
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    container_name: sumauma-pdv-backend
+    environment:
+      PORT: 3333
+      DEFAULT_STORE_ID: store-001
+      ORDER_TTL_MS: 300000
+      DEMO_CATALOG: "true"
+    ports:
+      - "3333:3333"
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3333/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  pdv-app:
+    build:
+      context: .
+      dockerfile: apps/pdv-app/Dockerfile
+    container_name: sumauma-pdv-front
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "5173:80"
+    restart: unless-stopped

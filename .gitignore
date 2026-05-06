@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.env
+.env.*
+*.log
+coverage/
+.DS_Store
+
+# Build/cache artifacts
+.gradle/
+**/.gradle/
+**/build/
+**/dist/
+
+# Android local files
+local.properties
+*.apk
+*.aab
+*.tsbuildinfo

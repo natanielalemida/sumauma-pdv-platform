@@ -1,0 +1,49 @@
+buildscript {
+    ext {
+        buildToolsVersion = "34.0.0"
+        minSdkVersion = 25
+        compileSdkVersion = 34
+        targetSdkVersion = 34
+        ndkVersion = "26.1.10909125"
+        kotlinVersion = "1.9.24"
+    }
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath("com.android.tools.build:gradle")
+        classpath("com.facebook.react:react-native-gradle-plugin")
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
+    }
+}
+
+def stonePackageCloudToken =
+        providers.gradleProperty("STONE_PACKAGECLOUD_TOKEN").orNull
+                ?: System.getenv("STONE_PACKAGECLOUD_TOKEN")
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url = uri("C:/Users/Natan/Documents/sumauma-pos/packages/core-android/local-maven") }
+        maven { url = uri("https://raw.githubusercontent.com/pagseguro/PlugPagServiceWrapper/master") }
+
+        if (stonePackageCloudToken != null && !stonePackageCloudToken.isBlank()) {
+            maven { url = uri("https://packagecloud.io/priv/${stonePackageCloudToken}/stone/pos-android/maven2") }
+        }
+    }
+
+    configurations.configureEach {
+        resolutionStrategy.force("androidx.activity:activity:1.9.3")
+        resolutionStrategy.force("androidx.activity:activity-ktx:1.9.3")
+    }
+}
+
+apply plugin: "com.facebook.react.rootproject"
+
+subprojects {
+    tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+        kotlinOptions.freeCompilerArgs += ["-Xskip-metadata-version-check"]
+    }
+}
